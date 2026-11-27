@@ -155,12 +155,12 @@ body{padding-bottom:76px}}
 <!-- PHYSIO HOME -->
 <section class="screen" id="s-phome">
   <h2>Vascular care on tour</h2>
-  <p class="lead">Runs inside the platform your team already uses. Squad lists, load and sleep stay there; this module adds the vascular checks, travel clot plans and compression fitting.</p>
+  <p class="lead">Start with the evidence: every rule is sourced. Runs inside the platform your team already uses. Squad lists, load and sleep stay there; this module adds the vascular checks, travel clot plans and compression fitting.</p>
   <div class="sum" id="p-sum"></div>
   <div class="home">
+    <button class="tile" data-go="evidence"><b>Evidence</b><span>Sources for every rule, and the validation plan</span><em>See the evidence</em></button>
     <button class="tile" data-go="triage"><b>Arm check</b><span>Serving arm not right? Guideline-based pathway and referral note</span><em>Start a check</em></button>
     <button class="tile" data-go="learn"><b>Learn</b><span>Vascular or musculoskeletal, and fitting compression</span><em>Browse modules</em></button>
-    <button class="tile" data-go="evidence"><b>Evidence</b><span>Sources for every rule, and the validation plan</span><em>See the evidence</em></button>
     <button class="tile" data-go="connect"><b>Integrations</b><span>What it reads from tour systems and what it sends back</span><em>See how it fits</em></button>
   </div>
 </section>
@@ -320,6 +320,30 @@ body{padding-bottom:76px}}
     <div class="card"><b>No duplicate data entry</b><p class="sm">Serve load, itinerary and check-ins come from existing systems, not new forms.</p></div>
   </div>
 </section>
+<!-- ABOUT -->
+<section class="screen" id="s-about">
+  <h2>About TourCare</h2>
+  <p class="lead">A prototype built by a vascular surgeon to show how vascular and travel care could work on tour. It is for discussion, not clinical use.</p>
+  <div class="grid2">
+    <div class="box">
+      <h3>Prof John Rophael</h3>
+      <p><b>MBBS Hons (Melb), PDSA, FRACS (Vasc)</b></p>
+      <p>Consultant Vascular and Endovascular Surgeon and Professor of Surgery, James Cook University. Former consultant at Oxford University Hospitals. Clinical work spans deep venous disease, complex open and endovascular aortic surgery, and carotid surgery.</p>
+      <p><a href="https://orcid.org/0009-0002-6586-5294" style="color:var(--link)">ORCID profile</a><br><span class="sm">john.rophael1@jcu.edu.au</span></p>
+    </div>
+    <div class="box">
+      <h3>What this prototype is and is not</h3>
+      <ul class="act">
+        <li>Every rule follows a published source, listed on the Evidence page.</li>
+        <li>None has been validated in touring players; that is the proposed study.</li>
+        <li>No partnerships or integrations are in place.</li>
+        <li>Players and data are fictional, and no data is stored.</li>
+        <li>Decision-support software may need regulatory assessment before clinical use.</li>
+      </ul>
+      <p class="sm" style="margin-top:12px">Disclosure: the author is developing compression sizing tools and may develop compression products. Any commercial interest is declared and kept separate from the clinical work.</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer>Module prototype for discussion. Integrations shown are proposals, not partnerships. Rules follow the published sources listed under Evidence but have not been validated in touring players, and a decision-support tool may be regulated as a medical device before clinical use. Clinical judgement always comes first. All players and data are fictional.</footer>
 
@@ -327,7 +351,7 @@ body{padding-bottom:76px}}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TABS={physio:[["phome","Home"],["triage","Arm check"],["learn","Learn"],["evidence","Evidence"],["connect","Integrations"]],player:[["yhome","Home"],["flight","Trip"],["check","Check-in"]]};
+const TABS={physio:[["phome","Home"],["triage","Arm check"],["learn","Learn"],["evidence","Evidence"],["connect","Integrations"],["about","About"]],player:[["yhome","Home"],["flight","Trip"],["check","Check-in"]]};
 const TIERS={ro:["Manage on tour","Physio-led care; recheck if it changes"],so:["Test or review","Next test or specialist review, as below"],ur:["Scan within 24 h","Duplex ultrasound and vascular review"],em:["Emergency","Emergency department or on-call vascular surgeon now"]};
 const SQUAD=[{n:"M. Rossi",e:"Doha → Dubai",t:"Standard",s:"7.6 h",f:""},{n:"A. Novak",e:"Melbourne → Doha",t:"Extra care",s:"6.9 h",f:"Ankle brace this week"},{n:"K. Ito",e:"Tokyo → Doha",t:"Standard",s:"6.8 h",f:""},{n:"L. Fernández",e:"Buenos Aires → Rio",t:"Standard",s:"7.1 h",f:""},{n:"S. Okafor",e:"London → Doha",t:"Standard",s:"6.2 h",f:"Arm feels heavy after serving",ty:"venous"}];
 const st={role:"physio",tab:{physio:"phome",player:"yhome"},pat:"venous",v:new Set(["pain","alt"]),dd:"nd",a:new Set(),n:new Set(["n2"]),dir:"east",me:{t:"Standard",s:"—",f:""}};
