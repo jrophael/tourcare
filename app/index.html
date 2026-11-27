@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TourCare Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday clinical tool for tour physios and players: calm, exact, evidence shown
+   IDEA a courtside kit on hard-court blue; ball yellow marks the one thing that matters
+   PICTURE each screen's live result drawn large: pathway ladder, score, travel plan, 24-hour light strip
+   COLOUR white ground, ink, hard-court blue fields, ball-yellow accent, red kept for true emergencies
+   TYPE Barlow Semi Condensed 700 + Inter
+   LAYOUT app bar with role switch; Home cards into each tool; laptop: controls left, sticky result right; phone: result first, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1320);--ink:light-dark(#121826,#e8edf6);--mute:light-dark(#566175,#9ba7bb);--line:light-dark(#dce2eb,#26324a);--panel:light-dark(#f3f6fb,#141c2c);--court:#1d4f9c;--court2:#163e7c;--link:light-dark(#1d4f9c,#9cc0ff);--ball:#d9ec1f;--em:light-dark(#c62828,#ff6b6b);--ur:light-dark(#c4560f,#ff9248);--so:light-dark(#8a6400,#f2c14e);--ro:light-dark(#1d4f9c,#8fb6ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+h3{font-size:22px;margin-bottom:8px}
+p{margin:0 0 12px}
+button,input,select{font:inherit}
+.app{background:var(--court);color:#fff}
+.bar{max-width:1240px;margin:auto;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center;background:none;border:0;color:#fff;cursor:pointer;padding:0;text-align:left}
+.brand h1{font-size:30px}
+.brand small{display:block;font-size:13px;opacity:.85;font-weight:500}
+.seg{display:flex;background:var(--court2);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;padding:10px 18px;border-radius:999px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--ball);color:#10203f}
+.tabs{background:var(--court2)}
+.tabs div{max-width:1240px;margin:auto;padding:0 max(4vw,16px);display:flex;gap:2px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;color:#fff;opacity:.8;padding:12px 14px;min-height:48px;cursor:pointer;font-weight:600;border-bottom:4px solid transparent}
+.tabs button.on{opacity:1;border-bottom-color:var(--ball)}
+main{max-width:1240px;margin:auto;padding:clamp(22px,3.5vw,40px) max(4vw,16px)}
+.screen{display:none}
+.screen.on{display:block}
+.lead{color:var(--mute);max-width:68ch;margin:8px 0 22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:sticky;top:16px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+.src button{border:0;background:none;color:var(--link);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:8px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;background:var(--bg);color:var(--ink);cursor:pointer;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.tile:hover{border-color:var(--court)}
+.tile b{font-family:"Barlow Semi Condensed",sans-serif;font-size:24px}
+.tile span{color:var(--mute);font-size:14px}
+.tile em{font-style:normal;font-weight:600;font-size:14px;margin-top:auto;color:var(--link)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:6px 0 22px}
+.sum div{background:var(--panel);border-radius:12px;padding:14px}
+.sum b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:36px;line-height:1}
+.sum span{font-size:14px;color:var(--mute)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin-bottom:18px}
+.q button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:14px;border-radius:12px;min-height:64px;cursor:pointer;text-align:left;font-weight:600}
+.q button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.q button.on{border-color:var(--court);box-shadow:inset 0 0 0 2px var(--court)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.chk:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--court)}
+.chk em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.chk .pt{margin-left:auto;font-weight:600;white-space:nowrap;color:var(--mute);font-size:14px}
+.ladder{display:grid;gap:6px;margin:12px 0 16px}
+.rung{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);color:var(--mute);font-size:14px}
+.rung b{font-family:"Barlow Semi Condensed",sans-serif;font-size:19px;color:var(--ink)}
+.rung.on{border-color:transparent;color:#fff}
+.rung.on b{color:#fff}
+.rung.on.em{background:var(--em)}.rung.on.ur{background:var(--ur)}.rung.on.so{background:var(--so)}.rung.on.ro{background:var(--ro)}
+:root[data-theme=dark] .rung.on,:root[data-theme=dark] .rung.on b{color:#0d1320}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rung.on,:root:not([data-theme=light]) .rung.on b{color:#0d1320}}
+.big{font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(40px,6.5vw,60px);font-weight:700;line-height:1}
+.t-em{color:var(--em)}.t-ur{color:var(--ur)}.t-so{color:var(--so)}.t-ro{color:var(--ro)}
+ul.act{margin:8px 0 0;padding-left:20px}
+ul.act li{margin-bottom:6px}
+.btn{border:0;background:var(--court);color:#fff;padding:12px 18px;border-radius:10px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--link);border:1px solid var(--link)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+input[type=number],input[type=time],select{width:100%;max-width:22em;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--court);height:32px}
+.val{font-weight:600;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer;font-weight:600}
+.pills button.on{background:var(--court);border-color:var(--court);color:#fff}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:12px 0 4px}
+.strip i{height:46px;border-radius:3px;background:var(--line)}
+.strip i.seek{background:var(--ball)}
+.strip i.avoid{background:#2b3550}
+.strip i.bed{background:repeating-linear-gradient(45deg,var(--court) 0 4px,var(--court2) 4px 8px)}
+.hours{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.trend{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:8px}
+.trend div{display:flex;gap:2px;align-items:end;height:100%}
+.trend b{flex:1;background:var(--court);border-radius:3px 3px 0 0}
+.trend i{flex:1;background:var(--so);border-radius:3px 3px 0 0}
+.tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--line);background:var(--panel)}
+.tag.Extra{background:color-mix(in srgb,var(--so) 22%,transparent)}
+.tag.Doctor{background:color-mix(in srgb,var(--em) 18%,transparent)}
+.lvl{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--panel);border:1px solid var(--line)}
+.link{border:0;background:none;color:var(--link);font-weight:600;cursor:pointer;padding:6px 0;min-height:44px;text-decoration:underline}
+pre.note{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.ok{background:color-mix(in srgb,var(--ro) 12%,transparent);border-left:4px solid var(--ro);padding:12px 14px;border-radius:8px;margin-top:14px}
+.warn{background:color-mix(in srgb,var(--so) 16%,transparent);border-left:4px solid var(--so);padding:12px 14px;border-radius:8px;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;list-style:none}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 56px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font-weight:700}
+.sm{font-size:13px;color:var(--mute)}
+footer{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 40px;font-size:13px;color:var(--mute)}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.brand h1{font-size:26px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs div{justify-content:space-around;padding:0 4px}.tabs button{flex:1;padding:10px 4px;font-size:13px;border-bottom:0;border-top:4px solid transparent}.tabs button.on{border-top-color:var(--ball)}
+body{padding-bottom:76px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;flex:none;max-width:40%}}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="bar">
+    <button class="brand" id="go-home" aria-label="Home">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#d9ec1f"/><path d="M6 12c8 4 8 12 0 16M34 12c-8 4-8 12 0 16" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M11 21h5l2-5 4 10 2-5h5" stroke="#163e7c" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>
+      <div><h1>TourCare</h1><small>Vascular, travel and sleep care on tour</small></div>
+    </button>
+    <div class="seg" aria-label="View">
+      <button class="on" data-role="physio">Physio</button>
+      <button data-role="player">Player</button>
+    </div>
+  </div>
+  <nav class="tabs"><div id="tabs"></div></nav>
+</header>
+
+<main>
+<!-- PHYSIO HOME -->
+<section class="screen" id="s-phome">
+  <h2>This week on tour</h2>
+  <p class="lead">Your players' travel, sleep and check-ins at a glance. Every clinical tool shows the evidence it is built on.</p>
+  <div class="sum" id="p-sum"></div>
+  <div class="home">
+    <button class="tile" data-go="squad"><b>Squad</b><span>Trips, sleep and check-in notes for each player</span><em>Open squad</em></button>
+    <button class="tile" data-go="triage"><b>Arm check</b><span>Serving arm not right? Guideline-based pathway and referral note</span><em>Start a check</em></button>
+    <button class="tile" data-go="learn"><b>Learn</b><span>Vascular or musculoskeletal, and fitting compression</span><em>Browse modules</em></button>
+    <button class="tile" data-go="evidence"><b>Evidence</b><span>Sources for every rule, and the validation plan</span><em>See the evidence</em></button>
+  </div>
+</section>
+
+<!-- SQUAD -->
+<section class="screen" id="s-squad">
+  <h2>Your players this week</h2>
+  <p class="lead">Open a check-in note to run an arm check with that player's details filled in.</p>
+  <div class="scroll"><table class="stack" id="sq"></table></div>
+  <p class="sm" style="margin-top:10px">Sample players and data. The “You (demo player)” row updates from the Player view.</p>
+</section>
+
+<!-- ARM CHECK -->
+<section class="screen" id="s-triage">
+  <h2>Arm check</h2>
+  <p class="lead">Most serving-arm problems are musculoskeletal. This helps find the few that are not, using published criteria, and writes the referral.</p>
+  <div class="grid2">
+    <div>
+      <div class="box">
+        <label class="f" for="t-player" style="margin-top:0">Player</label>
+        <select id="t-player"></select>
+        <label class="f">What is the main concern?</label>
+        <div class="q" id="t-pat">
+          <button data-p="venous">Swelling or heaviness<small>Possible clot in the arm vein</small></button>
+          <button data-p="arterial">Cold, pale or painful fingers<small>Possible artery problem</small></button>
+          <button data-p="neuro">Tingling, pain or weakness<small>Possible neurogenic TOS</small></button>
+        </div>
+        <div id="t-form"></div>
+        <div class="src" id="t-src"></div>
+      </div>
+      <div class="box">
+        <h3>Background</h3>
+        <p class="sm">TOS rarely appears out of the blue. Recorded for the referral; it does not change a validated score.</p>
+        <div id="t-bg"></div>
+      </div>
+      <div class="box">
+        <h3>Last 14 days</h3>
+        <p class="sm" id="t-trsub"></p>
+        <div id="t-trend"></div>
+        <div class="key"><span style="--c:var(--court)">Serves per day</span><span style="--c:var(--so)">Arm heaviness 0–10, from check-ins</span></div>
+      </div>
+    </div>
+    <aside class="res" aria-live="polite">
+      <div class="sm" id="t-scorelab"></div>
+      <div class="big" id="t-big"></div>
+      <div class="ladder" id="t-ladder"></div>
+      <div id="t-act"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="t-ref">Create referral</button><button class="btn ghost" id="t-reset">Clear</button></div>
+      <div id="t-note"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section class="screen" id="s-learn">
+  <h2>Vascular or musculoskeletal?</h2>
+  <p class="lead">The presentations most often put down to overload, and when to think again.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Presentation</th><th>Usually musculoskeletal</th><th>Think vascular when</th></tr></thead><tbody id="dd"></tbody></table></div>
+  <h3 style="margin-top:30px">Modules</h3>
+  <div class="cards" id="mods"></div>
+  <h3 style="margin-top:30px">Measuring for below-knee compression</h3>
+  <ol class="steps">
+    <li><b>Measure in the morning</b><br><span class="sm">Before swelling builds, or after an hour with the legs raised.</span></li>
+    <li><b>Ankle</b><br><span class="sm">Narrowest point just above the ankle bones; tape snug, not tight.</span></li>
+    <li><b>Calf</b><br><span class="sm">Widest point, seated, foot flat, knee at 90°.</span></li>
+    <li><b>Check the fit</b><br><span class="sm">No rolling or tightness at the top, no wrinkles at the ankle. Different sizes at ankle and calf: re-measure or consider a custom fit.</span></li>
+  </ol>
+</section>
+
+<!-- EVIDENCE -->
+<section class="screen" id="s-evidence">
+  <h2>What each rule is built on</h2>
+  <p class="lead">TourCare uses published criteria where they exist and says plainly where they do not. None has yet been tested in touring tennis players; the plan below is how it would be.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Tool</th><th>Rule used</th><th>Source</th><th>Strength</th><th>Limits on tour</th></tr></thead><tbody id="ev"></tbody></table></div>
+  <h3 style="margin-top:30px">Validation plan with the association</h3>
+  <ol class="steps" id="val"></ol>
+</section>
+
+<!-- PLAYER HOME -->
+<section class="screen" id="s-yhome">
+  <h2>Next trip: Doha → Melbourne</h2>
+  <p class="lead">Everything for this week in one place. About two minutes a day.</p>
+  <div class="sum" id="y-sum"></div>
+  <div class="home">
+    <button class="tile" data-go="flight"><b>Trip plan</b><span>What to do on the flight, and your stocking size</span><em>Open trip plan</em></button>
+    <button class="tile" data-go="sleep"><b>Sleep</b><span>Shift your body clock for the new time zone</span><em>Open sleep plan</em></button>
+    <button class="tile" data-go="check"><b>Check-in</b><span>Sleep, soreness and anything that feels different</span><em>Do today's check-in</em></button>
+  </div>
+</section>
+
+<!-- TRIP -->
+<section class="screen" id="s-flight">
+  <h2>Your trip plan</h2>
+  <p class="lead">How to land fresher, following international travel guidelines.</p>
+  <div class="grid2">
+    <div>
+      <div class="box">
+        <label class="f" for="f-hrs" style="margin-top:0">Flight time <span class="val" id="f-hrs-v"></span></label>
+        <input type="range" id="f-hrs" min="1" max="20" step="1" value="14">
+        <label class="f">Anything that applies right now <span class="sm">(most players: none)</span></label>
+        <div id="f-rf"></div>
+        <div class="src">Based on CHEST guidance for long-distance travellers and the CDC Yellow Book. <button data-go="evidence-y">Evidence</button></div>
+      </div>
+      <div class="box">
+        <h3>Your stocking size</h3>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:1 1 9em"><label class="f" for="c-ank">Ankle (cm)</label><input type="number" id="c-ank" min="15" max="35" step="0.5" value="22"></div>
+          <div style="flex:1 1 9em"><label class="f" for="c-calf">Calf (cm)</label><input type="number" id="c-calf" min="24" max="55" step="0.5" value="36"></div>
+        </div>
+        <div id="c-out"></div>
+        <p class="sm" style="margin-top:10px">Sample size chart; the real one comes from the chosen manufacturer. The full app uses Compression Fit's tape or video measuring.</p>
+      </div>
+    </div>
+    <aside class="res" aria-live="polite">
+      <div class="sm">Your plan for this flight</div>
+      <div class="big" id="f-big"></div>
+      <p id="f-why" style="margin-top:10px"></p>
+      <ul class="act" id="f-act"></ul>
+      <p class="sm" style="margin-top:14px">Clots after flying are rare. See the tour doctor if a calf becomes painful or swollen, or you feel suddenly breathless, in the weeks after a long flight.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- SLEEP -->
+<section class="screen" id="s-sleep">
+  <h2>Sleep and time zones</h2>
+  <p class="lead">When to shift your sleep, and when to get light or avoid it.</p>
+  <div class="grid2">
+    <div class="box">
+      <label class="f" for="z-n" style="margin-top:0">Time zones crossed <span class="val" id="z-n-v"></span></label>
+      <input type="range" id="z-n" min="0" max="12" step="1" value="8">
+      <label class="f">Direction</label>
+      <div class="pills" id="z-dir"><button data-d="east" class="on">Eastward</button><button data-d="west">Westward</button></div>
+      <div class="row">
+        <div style="flex:1 1 9em"><label class="f" for="z-bed">Usual bedtime</label><input type="time" id="z-bed" value="23:00"></div>
+        <div style="flex:1 1 9em"><label class="f" for="z-match">Tonight's match ends</label><input type="time" id="z-match" value="22:30"></div>
+      </div>
+      <div class="src">Based on the 2021 expert consensus on travel fatigue and jet lag in athletes. <button data-go="evidence-y">Evidence</button></div>
+    </div>
+    <aside class="res" aria-live="polite">
+      <div class="sm" id="z-lab">Rough time to adjust</div>
+      <div class="big" id="z-big"></div>
+      <div class="sm" style="margin-top:14px">Light at your destination, first days</div>
+      <div class="strip" id="z-strip"></div>
+      <div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="key"><span style="--c:var(--ball)">Get bright light</span><span style="--c:#2b3550">Avoid bright light</span><span style="--c:var(--court)">Target sleep</span></div>
+      <ul class="act" id="z-act" style="margin-top:14px"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- CHECK-IN -->
+<section class="screen" id="s-check">
+  <h2>Daily check-in</h2>
+  <p class="lead">Under a minute. Your physio sees a summary and anything you note.</p>
+  <div class="grid2">
+    <div class="box">
+      <div class="row">
+        <div style="flex:1 1 9em"><label class="f" for="k-sleep" style="margin-top:0">Sleep last night (hours)</label><input type="number" id="k-sleep" min="0" max="14" step="0.5" value="6.5"></div>
+        <div style="flex:1 1 9em"><label class="f" for="k-q" style="margin-top:0">Sleep quality</label><select id="k-q"><option>1 Very poor</option><option>2 Poor</option><option selected>3 OK</option><option>4 Good</option><option>5 Very good</option></select></div>
+      </div>
+      <label class="f" for="k-sore">Arm and shoulder heaviness or soreness <span class="val" id="k-sore-v">4/10</span></label>
+      <input type="range" id="k-sore" min="0" max="10" value="4">
+      <label class="f">Anything feel different?</label>
+      <label class="chk"><input type="checkbox" id="k-arm"><span>An arm or hand feels swollen or heavy, or looks a different colour</span></label>
+      <label class="chk"><input type="checkbox" id="k-calf"><span>A calf feels sore or swollen since flying</span></label>
+      <label class="chk"><input type="checkbox" id="k-cons" checked><span>Share my de-identified data with the association's study<em>Travel, sleep and injury data only. Change this at any time.</em></span></label>
+      <button class="btn" id="k-go" style="margin-top:14px">Send check-in</button>
+    </div>
+    <aside class="res" aria-live="polite">
+      <div class="sm">Status</div>
+      <div class="big" id="k-big">Not sent</div>
+      <div id="k-out"><p class="sm" style="margin-top:12px">Send your check-in to see what your physio receives.</p></div>
+    </aside>
+  </div>
+</section>
+</main>
+<footer>Prototype for discussion. Rules follow the published sources listed under Evidence but have not been validated in touring players, and a decision-support tool may be regulated as a medical device before clinical use. Clinical judgement always comes first. All players and data are fictional.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TABS={physio:[["phome","Home"],["squad","Squad"],["triage","Arm check"],["learn","Learn"],["evidence","Evidence"]],player:[["yhome","Home"],["flight","Trip"],["sleep","Sleep"],["check","Check-in"]]};
+const TIERS={ro:["Manage on tour","Physio-led care; recheck if it changes"],so:["Test or review","Next test or specialist review, as below"],ur:["Scan within 24 h","Duplex ultrasound and vascular review"],em:["Emergency","Emergency department or on-call vascular surgeon now"]};
+const SQUAD=[{n:"M. Rossi",e:"Doha → Dubai",t:"Standard",s:"7.6 h",f:""},{n:"A. Novak",e:"Melbourne → Doha",t:"Extra care",s:"6.9 h",f:"Ankle brace this week"},{n:"K. Ito",e:"Tokyo → Doha",t:"Standard",s:"6.8 h",f:""},{n:"L. Fernández",e:"Buenos Aires → Rio",t:"Standard",s:"7.1 h",f:""},{n:"S. Okafor",e:"London → Doha",t:"Standard",s:"6.2 h",f:"Arm feels heavy after serving",ty:"venous"}];
+const st={role:"physio",tab:{physio:"phome",player:"yhome"},pat:"venous",v:new Set(["pain","alt"]),dd:"nd",a:new Set(),n:new Set(["n2"]),dir:"east",me:{t:"Standard",s:"—",f:""}};
+
+function nav(){
+  $$(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.role===st.role));
+  const cur=st.tab[st.role];
+  $("#tabs").innerHTML=TABS[st.role].map(([k,l])=>`<button data-tab="${k}" class="${cur===k?"on":""}">${l}</button>`).join("");
+  $$(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+cur));
+  if(cur==="squad")squad();
+  if(cur==="phome"||cur==="yhome")summary();
+}
+function go(t){if(t==="evidence-y"){st.role="physio";t="evidence";}st.tab[st.role]=t;nav();window.scrollTo({top:0});}
+$(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.role=b.dataset.role;nav();});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.tab);});
+$("#go-home").addEventListener("click",()=>go(st.role==="physio"?"phome":"yhome"));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go);});
+
+function summary(){
+  const rows=[...SQUAD,{t:st.me.t,f:st.me.f}],notes=rows.filter(r=>r.f).length,extra=rows.filter(r=>r.t!=="Standard").length;
+  $("#p-sum").innerHTML=`<div><b>${rows.length}</b><span>players travelling</span></div><div><b>${notes}</b><span>check-in notes to review</span></div><div><b>${extra}</b><span>need extra travel care</span></div>`;
+  $("#y-sum").innerHTML=`<div><b>${esc($("#f-big").textContent)}</b><span>travel plan, 14 h flight</span></div><div><b>${esc($("#z-big").textContent)}</b><span>to adjust to Melbourne time</span></div><div><b>${esc($("#k-big").textContent)}</b><span>today's check-in</span></div>`;
+}
+
+/* ---------- arm check ---------- */
+const VEN=[["dev",1,"Venous device in the arm or neck vein","Cannula, central line or pacemaker. Rare in players."],["pain",1,"Localised pain in the arm or neck",""],["oed",1,"Pitting swelling of one arm",""],["alt",-1,"Another diagnosis at least as likely","For example, muscle strain or overload"]];
+const ART=[["a6","Sudden severe pain, or a numb, weak or cold hand","Signs of acute ischaemia"],["a2","Painful fingertips or small dark spots","Possible emboli from a damaged artery"],["a1","Cold, pale or blue fingers on exertion",""],["a5","Pulsatile lump above the collarbone",""],["a3","Arm fatigue or cramp with overhead effort",""],["a4","Weaker wrist pulse with the arm raised","Also common in healthy athletes; weigh with other signs"]];
+const NEU=[["n1","Pain or tenderness at the thoracic outlet","Above the collarbone or over the scalenes"],["n2","Nerve symptoms in the hand or arm, worse with the arm overhead or hanging",""],["n3","Other likely causes reasonably excluded","Cervical radiculopathy, ulnar neuropathy, carpal tunnel, shoulder pathology"],["n4","Hand weakness or muscle wasting","Needs nerve studies and specialist review"]];
+const BG=[["cr","Known cervical rib or first-rib abnormality","Present in most arterial TOS"],["inj","Previous clavicle fracture, neck or whiplash injury",""],["load","Recent jump in serving or upper-body gym load",""],["slow","Symptoms building over weeks",""],["prev","Previous episode in this arm",""]];
+const TREND={"S. Okafor":{sv:[160,170,150,180,210,240,0,230,250,260,240,0,270,280],hv:[1,1,1,2,2,3,2,3,3,4,4,3,5,5],bg:["load","slow"],note:"Serving volume up about 60% since the start of the swing, with heaviness rising alongside it."}};
+const flat=()=>({sv:[150,160,0,170,165,150,0,160,170,0,165,160,155,0],hv:[1,0,0,1,1,0,0,1,0,0,1,1,0,0],bg:[],note:"Steady load, no arm symptoms reported."});
+const bg=new Set(["load","slow"]);
+const SRC={venous:"Constans score (Thromb Haemost 2008) with D-dimer, the validated rule for ruling out a clot in the arm (van Es, J Thromb Haemost 2017).",arterial:"No validated score exists. Signs follow the SVS reporting standards for TOS (J Vasc Surg 2016) and standard acute-ischaemia practice; expert consensus.",neuro:"SVS reporting standards for TOS (J Vasc Surg 2016): neurogenic TOS needs 3 of 4 criteria; the fourth, a scalene test injection, is done by a specialist."};
+
+function assess(){
+  if(st.pat==="venous"){
+    const sc=VEN.reduce((t,[k,w])=>t+(st.v.has(k)?w:0),0);let k,next,lab=`Constans score ${sc}`,big=sc>=2?"Likely":"Unlikely";
+    if(st.v.has("pe")){k="em";next="Breathlessness or chest pain with a suspected arm clot: treat as possible pulmonary embolism.";big="Emergency";}
+    else if(sc>=2){k="ur";next="Clot likely on clinical score (around two-thirds in the validation studies). Duplex ultrasound, same day where possible; rest the arm from serving until scanned.";}
+    else if(st.dd==="neg"){k="ro";next="Score 1 or less with a normal D-dimer: the validated rule excludes an arm clot. Manage on tour and recheck if symptoms change.";}
+    else if(st.dd==="pos"){k="ur";next="Raised D-dimer: duplex ultrasound needed to confirm or exclude a clot.";}
+    else{k="so";next="Score 1 or less: arrange a D-dimer. If it is raised, or a D-dimer is not available on site, arrange a duplex scan.";}
+    return{k,lab,big,next};}
+  if(st.pat==="arterial"){const h=i=>st.a.has(i);let k=h("a6")?"em":(h("a1")&&h("a2"))||h("a2")||h("a5")||h("a1")?"ur":(h("a3")||h("a4"))?"so":"ro";let why="";
+    if(k==="so"&&bg.has("cr")){k="ur";why=" A known bony abnormality makes an arterial cause more likely.";}
+    const next={em:"Acute ischaemia: emergency vascular assessment now. Stop play.",ur:"Arterial duplex and vascular review within 24 hours; imaging of the thoracic outlet will usually follow. Stop serving until seen.",so:"Arterial assessment with positional duplex within 1–2 weeks.",ro:"No arterial signs ticked."}[k]+why;
+    return{k,lab:"Arterial signs",big:TIERS[k][0],next};}
+  const c=["n1","n2","n3"].filter(i=>st.n.has(i)).length;let k,next;
+  if(st.n.has("n4")){k="so";next="Weakness or wasting: nerve conduction studies and specialist review within 1–2 weeks.";}
+  else if(c===3){k="so";next="Meets 3 clinical criteria. Refer to a TOS specialist for a scalene test injection (the fourth criterion) and a management plan.";}
+  else{k="ro";next="Does not meet the criteria. Physio-led management of posture, scapular control and load; reassess in 4–6 weeks or sooner if it changes.";}
+  return{k,lab:`SVS clinical criteria met: ${c} of 3`,big:c===3||st.n.has("n4")?"Refer":"Manage",next};
+}
+function form(){
+  $$("#t-pat button").forEach(b=>b.classList.toggle("on",b.dataset.p===st.pat));
+  let h="";
+  if(st.pat==="venous"){h=VEN.map(([k,w,t,n])=>`<label class="chk"><input type="checkbox" data-v="${k}" ${st.v.has(k)?"checked":""}><span>${t}${n?`<em>${n}</em>`:""}</span><span class="pt">${w>0?"+":"−"}1</span></label>`).join("")+
+    `<label class="f" for="t-dd">D-dimer</label><select id="t-dd"><option value="nd">Not done</option><option value="neg">Normal</option><option value="pos">Raised</option></select>`+
+    `<label class="chk" style="margin-top:10px"><input type="checkbox" data-v="pe" ${st.v.has("pe")?"checked":""}><span>Breathless, chest pain or coughing blood<em>Not part of the score: an emergency on its own</em></span></label>`;}
+  else if(st.pat==="arterial")h=ART.map(([k,t,n])=>`<label class="chk"><input type="checkbox" data-a="${k}" ${st.a.has(k)?"checked":""}><span>${t}${n?`<em>${n}</em>`:""}</span></label>`).join("");
+  else h=NEU.map(([k,t,n],i)=>`<label class="chk"><input type="checkbox" data-n="${k}" ${st.n.has(k)?"checked":""}><span>${i<3?`Criterion ${i+1}: `:"Also: "}${t}${n?`<em>${n}</em>`:""}</span></label>`).join("");
+  $("#t-form").innerHTML=h;
+  if($("#t-dd"))$("#t-dd").value=st.dd;
+  $("#t-src").innerHTML=esc(SRC[st.pat])+` <button data-go="evidence">Evidence</button>`;
+  $("#t-bg").innerHTML=BG.map(([id,t,n])=>`<label class="chk"><input type="checkbox" data-b="${id}" ${bg.has(id)?"checked":""}><span>${t}${n?`<em>${n}</em>`:""}</span></label>`).join("");
+  result();
+}
+function result(){
+  const r=assess();
+  $("#t-scorelab").textContent=r.lab;
+  $("#t-big").textContent=r.big;$("#t-big").className="big t-"+r.k;
+  $("#t-ladder").innerHTML=["ro","so","ur","em"].map(x=>`<div class="rung ${x} ${x===r.k?"on":""}"><b>${TIERS[x][0]}</b><span>${TIERS[x][1]}</span></div>`).join("");
+  $("#t-act").innerHTML=`<p><b>Next step:</b> ${esc(r.next)}</p>`;
+  $("#t-note").innerHTML="";
+}
+function trend(){
+  const d=TREND[$("#t-player").value]||flat(),mx=Math.max(...d.sv,1);
+  $("#t-trsub").textContent=d.note;
+  $("#t-trend").innerHTML='<div class="trend">'+d.sv.map((v,i)=>`<div title="Day ${i+1}: ${v} serves, heaviness ${d.hv[i]}/10"><b style="height:${Math.max(2,v/mx*100)}%"></b><i style="height:${Math.max(2,d.hv[i]*10)}%"></i></div>`).join("")+'</div><div class="tl"><span>14 days ago</span><span>Today</span></div>';
+}
+function pick(name,ty){$("#t-player").value=name;const d=TREND[name]||flat();bg.clear();d.bg.forEach(x=>bg.add(x));if(ty)st.pat=ty;form();trend();}
+$("#t-player").innerHTML=SQUAD.map(p=>`<option>${esc(p.n)}</option>`).join("")+`<option>You (demo player)</option>`;
+$("#t-player").addEventListener("change",()=>pick($("#t-player").value));
+$("#t-pat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.pat=b.dataset.p;form();});
+$("#t-form").addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(t.id==="t-dd")st.dd=t.value;
+  const set=d.v?st.v:d.a?st.a:d.n?st.n:null,key=d.v||d.a||d.n;
+  if(set&&key)t.checked?set.add(key):set.delete(key);result();});
+$("#t-bg").addEventListener("change",e=>{const i=e.target.dataset.b;if(!i)return;e.target.checked?bg.add(i):bg.delete(i);result();});
+$("#t-reset").addEventListener("click",()=>{({venous:st.v,arterial:st.a,neuro:st.n})[st.pat].clear();st.dd="nd";form();});
+$("#t-ref").addEventListener("click",()=>{
+  const r=assess(),list=st.pat==="venous"?VEN.filter(x=>st.v.has(x[0])).map(x=>x[2]):st.pat==="arterial"?ART.filter(x=>st.a.has(x[0])).map(x=>x[1]):NEU.filter(x=>st.n.has(x[0])).map(x=>x[1]);
+  if(st.pat==="venous"&&st.v.has("pe"))list.push("Breathless or chest pain");
+  const bgt=BG.filter(x=>bg.has(x[0])).map(x=>"- "+x[1]).join("\n")||"- None noted";
+  const d=TREND[$("#t-player").value]||flat();
+  const txt=`TourCare referral (prototype)\nPlayer: ${$("#t-player").value}\nConcern: ${{venous:"possible arm vein clot (effort thrombosis)",arterial:"possible arterial TOS",neuro:"possible neurogenic TOS"}[st.pat]}\n${r.lab}${st.pat==="venous"?`; D-dimer ${({nd:"not done",neg:"normal",pos:"raised"})[st.dd]}`:""}\nFindings:\n${list.map(x=>"- "+x).join("\n")||"- None ticked"}\nBackground:\n${bgt}\nLast 14 days: ${d.note}\nPathway: ${TIERS[r.k][0]}. ${r.next}\nReferred by: tour physio`;
+  $("#t-note").innerHTML=`<pre class="note" id="t-txt"></pre><div class="row"><button class="btn ghost" id="t-copy">Copy</button><span class="sm" id="t-cs">Would go to the vascular network on tour.</span></div>`;
+  $("#t-txt").textContent=txt;
+  $("#t-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt);$("#t-cs").textContent="Copied.";}catch(_){$("#t-cs").textContent="Copy not available here; select the text instead.";}});
+});
+
+/* ---------- squad ---------- */
+function squad(){
+  const rows=[...SQUAD,{n:"You (demo player)",e:"Doha → Melbourne",t:st.me.t,s:st.me.s,f:st.me.f,ty:st.me.ty}];
+  $("#sq").innerHTML=`<thead><tr><th>Player</th><th>Trip</th><th>Travel plan</th><th>Sleep</th><th>Check-in note</th></tr></thead><tbody>`+rows.map((p,i)=>`<tr><td data-l="Player"><b>${esc(p.n)}</b></td><td data-l="Trip">${esc(p.e)}</td><td data-l="Travel plan"><span class="tag ${esc(p.t.split(" ")[0])}">${esc(p.t)}</span></td><td data-l="Sleep"><span class="val">${esc(p.s)}</span></td><td data-l="Note">${p.f?`${esc(p.f)}${p.ty?`<br><button class="link" data-i="${i}">Arm check</button>`:""}`:"—"}</td></tr>`).join("")+"</tbody>";
+  $$("#sq .link").forEach(b=>b.addEventListener("click",()=>{const p=rows[+b.dataset.i];pick(p.n,p.ty);go("triage");}));
+}
+
+/* ---------- learn & evidence ---------- */
+$("#dd").innerHTML=[["Arm fatigue when serving","Rotator cuff or scapular fatigue, load spike","Swelling, colour change, or a pulse change with the arm raised"],["Shoulder or neck ache","Muscular, posture, cervical","Prominent chest-wall veins, or symptoms only with the arm overhead"],["Tingling in the hand","Ulnar nerve at the elbow, cervical root, carpal tunnel","Cold or pale fingers as well, or tingling brought on overhead"],["Swollen forearm or hand","Local strain or contusion","Whole-arm swelling, dusky colour and heaviness: work it up as a possible clot"],["Calf pain after a long flight","Strain, cramp, tightness","Swelling, warmth or tenderness along the calf, or breathlessness"]].map(r=>`<tr><td data-l="Presentation"><b>${r[0]}</b></td><td data-l="Usually MSK">${r[1]}</td><td data-l="Think vascular">${r[2]}</td></tr>`).join("");
+$("#mods").innerHTML=[["Effort thrombosis in the serving arm","Recognition, Constans and D-dimer, return to play"],["Arterial red flags in the hand and shoulder","Emboli, aneurysm and when to stop play"],["Neurogenic TOS","SVS criteria and the common mimics"],["Travel clots on tour","Who needs stockings, and who needs a doctor"],["Fitting compression stockings","Measuring, sizing and checking the fit"]].map(m=>`<div class="card"><b>${m[0]}</b><br><span class="sm">${m[1]}</span></div>`).join("")+`<p class="sm" style="grid-column:1/-1">Modules to be written with the association.</p>`;
+$("#ev").innerHTML=[
+["Arm check: arm vein clot","Constans score; score 1 or less plus a normal D-dimer rules out","Constans et al., Thromb Haemost 2008; van Es et al., J Thromb Haemost 2017","Validated diagnostic rule","Derived in hospital and clinic patients, not athletes; the device item rarely applies, so players score lower"],
+["Arm check: neurogenic TOS","3 of 4 diagnostic criteria","SVS reporting standards for TOS, Illig et al., J Vasc Surg 2016","Expert consensus","Fourth criterion (scalene injection) needs a specialist; app checks the three clinical ones"],
+["Arm check: arterial TOS","Signs of emboli or ischaemia escalate; bony abnormality noted","SVS reporting standards 2016; acute limb ischaemia practice","Expert consensus","No validated triage score exists"],
+["Trip plan","Movement for all; below-knee stockings 15–30 mmHg if risk factors; no aspirin","CHEST antithrombotic guideline (Kahn et al., 2012); Cochrane review of flight stockings (Clarke et al., 2021); CDC Yellow Book","Weak recommendation, low-certainty evidence","Most players have no risk factors and need no prophylaxis"],
+["Sleep","Light timing and gradual shifts; jet lag from 3 or more time zones","Janse van Rensburg et al., Sports Med 2021 (expert consensus)","Expert consensus","Rule-of-thumb adjustment times; individual responses vary"],
+["Stocking size","Ankle and calf measurement","Manufacturer charts","Sample chart in prototype","Replace with the chosen product's chart"]
+].map(r=>`<tr><td data-l="Tool"><b>${r[0]}</b></td><td data-l="Rule">${r[1]}</td><td data-l="Source">${r[2]}</td><td data-l="Strength"><span class="lvl">${r[3]}</span></td><td data-l="Limits">${r[4]}</td></tr>`).join("");
+$("#val").innerHTML=[
+["Agree the content","Delphi panel of tour physios, tour doctors and vascular surgeons to confirm each rule, wording and threshold; becomes the association's consensus statement."],
+["Test usability","Physios and players use it through a tournament swing; System Usability Scale and time per check."],
+["Prospective cohort","Every arm check and check-in logged; compared with the final diagnosis (duplex, specialist review). Measures: sensitivity for clots and arterial problems, missed cases, time from first symptom to diagnosis."],
+["Travel and sleep outcomes","Uptake of the travel plan, leg symptoms after flights, sleep and illness data across time-zone changes. Clots are rare, so events are reported rather than powered."],
+["Governance","Ethics approval, GDPR-compliant consent and data ownership agreed with the tours, and a regulatory assessment as software as a medical device before clinical release."]
+].map(s=>`<li><b>${s[0]}</b><br><span class="sm">${s[1]}</span></li>`).join("");
+
+/* ---------- trip ---------- */
+const RF=[["vte","Previous clot (DVT or PE) or known clotting disorder","doc"],["surg","Surgery or significant injury in the last 6 weeks","doc"],["imm","Leg in a boot or brace, or limited walking",""],["est","Oestrogen-containing contraception or HRT",""],["preg","Pregnant or recently given birth","doc"],["ht","Height over 190 cm",""]];
+$("#f-rf").innerHTML=RF.map(([k,t])=>`<label class="chk"><input type="checkbox" id="rf-${k}"><span>${t}</span></label>`).join("");
+function flight(){
+  const h=+$("#f-hrs").value;$("#f-hrs-v").textContent=h+" h";
+  const on=RF.filter(([k])=>$("#rf-"+k).checked),doc=on.some(r=>r[2]==="doc")||on.length>=2;
+  let t,why,a=["Get up and walk every 1–2 hours","Calf and ankle exercises while seated","Drink water regularly; go easy on alcohol"];
+  if(h<4){t="Standard";why="Under 4 hours: no added clot risk from the flight itself.";a=["Move around as usual and keep hydrated"];}
+  else if(!on.length){t="Standard";why="No risk factors: guidelines advise movement and fluids only.";a.push("Aisle seat if you can","Stockings are not needed for clot prevention; some players like them for leg swelling");}
+  else if(!doc){t="Extra care";why="One risk factor on a long flight.";a.push("Wear below-knee compression stockings, 15–30 mmHg, correctly sized (below)","Aisle seat if you can","Avoid sleeping tablets that keep you still for hours");}
+  else{t="Doctor first";why="Higher risk on a long flight: talk to the tour doctor before you fly.";a.unshift("See the tour doctor, who may advise blood-thinning prevention (aspirin is not recommended)");a.push("Wear below-knee compression stockings, 15–30 mmHg, correctly sized (below)");}
+  st.me.t=t;$("#f-big").textContent=t;$("#f-big").className="big t-"+({"Standard":"ro","Extra care":"so","Doctor first":"em"})[t];
+  $("#f-why").textContent=why;$("#f-act").innerHTML=a.map(x=>`<li>${x}</li>`).join("");
+}
+$("#f-hrs").addEventListener("input",flight);$("#f-rf").addEventListener("change",flight);
+const SIZES=[["S",18,21,28,36],["M",21,24,32,40],["L",24,27,36,44],["XL",27,30,40,48]];
+function comp(){
+  const a=+$("#c-ank").value,c=+$("#c-calf").value,o=$("#c-out");
+  if(!a||!c){o.innerHTML=`<p class="sm">Enter both measurements.</p>`;return;}
+  const sa=SIZES.filter(s=>a>=s[1]&&a<s[2]).map(s=>s[0]),sc=SIZES.filter(s=>c>=s[3]&&c<=s[4]).map(s=>s[0]),both=sa.filter(x=>sc.includes(x));
+  o.innerHTML=both.length?`<div class="ok"><span class="big" style="font-size:40px">${both[0]}</span> <b>Below-knee</b><br><span class="sm">Ankle ${a} cm, calf ${c} cm.</span></div>`:`<div class="warn"><b>Between sizes.</b> Ankle fits ${sa[0]||"no standard size"}, calf fits ${sc.join("/")||"no standard size"}. Re-measure in the morning, use video measuring, or ask about a custom fit.</div>`;
+}
+["#c-ank","#c-calf"].forEach(s=>$(s).addEventListener("input",comp));
+
+/* ---------- sleep ---------- */
+const hm=v=>{const[a,b]=(v||"23:00").split(":").map(Number);return a+b/60;},fmt=x=>{x=((x%24)+24)%24;const h=Math.floor(x),m=Math.round((x-h)*60)%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");};
+function sleep(){
+  const n=+$("#z-n").value,d=st.dir;$("#z-n-v").textContent=n;
+  const jl=n>=3,days=!jl?0:d==="east"?n:Math.ceil(n/1.5);
+  $("#z-lab").textContent=jl?"Rough time to adjust":"Jet lag";
+  $("#z-big").textContent=jl?`About ${days} days`:"Unlikely";
+  let seek=[],avoid=[];
+  if(jl){if(d==="east"&&n>8){avoid=[6,7,8,9];seek=[11,12,13,14];}else if(d==="east"){seek=[7,8,9,10];avoid=[19,20,21,22];}else{seek=[16,17,18,19];avoid=[4,5,6,7];}}
+  const bed=hm($("#z-bed").value),bh=Math.floor(bed),sl=[0,1,2,3,4,5,6,7].map(i=>(bh+i)%24);
+  $("#z-strip").innerHTML=Array.from({length:24},(_,i)=>`<i class="${sl.includes(i)?"bed":seek.includes(i)?"seek":avoid.includes(i)?"avoid":""}"></i>`).join("");
+  const a=[];
+  if(jl){a.push(`For the 3 days before you fly, move bedtime ${d==="east"?"earlier":"later"} by about an hour a day`);
+    a.push(d==="east"&&n>8?"First 2 days: avoid early-morning light; get light from late morning to early afternoon":d==="east"?"Get bright morning light outside; dim lights and screens in the evening":"Get light in the late afternoon and evening; avoid very early light");
+    a.push("Ask the tour doctor before using melatonin, and only use batch-tested products");}
+  else a.push("Under 3 time zones: travel fatigue only. Keep your usual routine, sleep and meal times");
+  a.push(`Tonight: lights out around ${fmt(Math.max(bed,hm($("#z-match").value)+2))}, after a cool-down, shower and dim light`);
+  a.push("No caffeine within about 6 hours of bedtime");
+  $("#z-act").innerHTML=a.map(x=>`<li>${x}</li>`).join("");
+}
+$("#z-n").addEventListener("input",sleep);["#z-bed","#z-match"].forEach(s=>$(s).addEventListener("input",sleep));
+$("#z-dir").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.dir=b.dataset.d;$$("#z-dir button").forEach(x=>x.classList.toggle("on",x===b));sleep();});
+
+/* ---------- check-in ---------- */
+$("#k-sore").addEventListener("input",()=>$("#k-sore-v").textContent=$("#k-sore").value+"/10");
+$("#k-go").addEventListener("click",()=>{
+  const arm=$("#k-arm").checked,calf=$("#k-calf").checked,s=$("#k-sleep").value||"—";
+  st.me.s=s+" h";st.me.f=arm?"Arm feels swollen or heavy":calf?"Calf sore since flying":"";st.me.ty=arm?"venous":"";
+  $("#k-big").textContent="Sent";$("#k-big").className="big t-ro";
+  $("#k-out").innerHTML=((arm||calf)?`<div class="ok"><b>Your physio will check in with you today</b> about what you noted. If you feel suddenly breathless or have chest pain, get medical help straight away.</div>`:`<div class="ok">Thanks. Your physio sees your summary.</div>`)+`<p class="sm" style="margin-top:12px">Sent: sleep ${esc(s)} h, quality ${esc($("#k-q").value.split(" ")[0])}/5, arm ${esc($("#k-sore").value)}/10. Study sharing ${$("#k-cons").checked?"on":"off"}. Switch to Physio → Squad to see it.</p>`;
+});
+
+$("#t-player").value="S. Okafor";
+form();trend();flight();comp();sleep();nav();
+}
+</script>
+</body>
+</html>
